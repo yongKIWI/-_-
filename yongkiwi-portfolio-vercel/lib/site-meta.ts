@@ -1,3 +1,4 @@
+import { clean } from "@/lib/review";
 import type { Metadata } from "next";
 import { siteUrl } from "@/lib/site-url";
 
@@ -19,6 +20,8 @@ type SocialCard = {
   label: string;
   note?: string;
 };
+
+export const socialAuthor = "이용택 · 마케팅 AE (수정필요 250)";
 
 const aeSocialCard: SocialCard = {
     eyebrow: "AE · 콘텐츠 기획·운영·성과 분석 (수정필요 232) (수정필요 234)",
@@ -109,7 +112,7 @@ export function createSocialMetadata({
           url: imageUrl,
           width: 1200,
           height: 630,
-          alt: `${title} — ${socialCards[card].label}`,
+          alt: `${title} — ${clean(socialCards[card].label)}`,
         },
       ],
     },

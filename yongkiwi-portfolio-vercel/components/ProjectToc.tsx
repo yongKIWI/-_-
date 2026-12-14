@@ -1,5 +1,6 @@
 "use client";
 
+import { copyFor } from "@/lib/review";
 import { useEffect, useId, useRef, useState } from "react";
 
 const projectSections = [
@@ -70,7 +71,8 @@ function useActiveProjectSection(hasExperiments: boolean) {
   return activeSection;
 }
 
-export function ProjectToc({ className, hasExperiments = false }: { className: string; hasExperiments?: boolean }) {
+export function ProjectToc({ className, hasExperiments = false, review = false }: { className: string; hasExperiments?: boolean; review?: boolean }) {
+  const t = copyFor(review);
   const activeSection = useActiveProjectSection(hasExperiments);
   const sections = hasExperiments ? experimentSections : projectSections;
   const navRef = useRef<HTMLElement>(null);
@@ -124,7 +126,7 @@ export function ProjectToc({ className, hasExperiments = false }: { className: s
         </button>
       ) : null}
       <div id={panelId} className="project-toc-links" hidden={isMobile && !isOpen}>
-      <span>프로젝트 목차 (수정필요 229)</span>
+      <span>{t("프로젝트 목차 (수정필요 229)")}</span>
       {sections.map((section, index) => {
         const isActive = activeSection === section.id;
 

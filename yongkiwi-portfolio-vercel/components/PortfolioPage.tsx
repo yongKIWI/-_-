@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { clean, copyFor, titleParts } from "@/lib/review";
 import { ContentDisclosure } from "@/components/ContentDisclosure";
 import { DisclosureNavigation } from "@/components/DisclosureNavigation";
 import { ContactEmail } from "@/components/ContactEmail";
@@ -15,12 +16,6 @@ import {
 
 const portfolioCopy = {
   eyebrow: "AE · 콘텐츠 기획·운영·성과 분석 (수정필요 2) (수정필요 7)",
-  title: (
-    <>
-      콘텐츠 기획부터 제작과 성과 개선까지,{" "}
-      <em>AE 이용택입니다.<span className="hero-review-markers">(수정필요 3) (수정필요 8)</span></em>
-    </>
-  ),
   description:
     "업체 대표와 네이버 블로그 콘텐츠 방향을 협의하고, 제작·분석 도구를 직접 기획·개발해 운영과 성과 개선에 적용했습니다. (수정필요 4) (수정필요 9)",
   statements: [
@@ -39,7 +34,9 @@ const portfolioCopy = {
   ],
 } as const;
 
-export function PortfolioPage() {
+export function PortfolioPage({ review = false }: { review?: boolean }) {
+  const t = copyFor(review);
+  const root = review ? "/review" : "";
   const copy = portfolioCopy;
   const orderedProjects = copy.projectOrder
     .map((slug) => projects.find((project) => project.slug === slug))
@@ -48,82 +45,86 @@ export function PortfolioPage() {
   return (
     <>
       <DisclosureNavigation />
-      <SiteHeader />
+      <SiteHeader review={review} />
       <main id="main-content" className="portfolio-editorial">
-        <section className="hero editorial-hero">
-          <div className="hero-grid container">
-            <div className="hero-copy">
-              <p className="eyebrow">{copy.eyebrow}</p>
-              <h1>{copy.title}</h1>
+        <section className="intro container">
+          <div>
+            <p className="eyebrow">{t(copy.eyebrow)}</p>
+            <h1>
+              콘텐츠 기획부터<br />
+              제작과 성과 개선까지,<br />
+              <em>{t("AE 이용택입니다. (수정필요 3) (수정필요 8)")}</em>
+            </h1>
+            <p className="intro-description">{t(copy.description)}</p>
+            <div className="intro-links">
+              <Link className="button button-dark" href="#projects">
+                대표 프로젝트 보기 <span aria-hidden="true">↓</span>
+              </Link>
+              <Link className="resume-text-link" href="#career">{copy.resumeLabel}</Link>
             </div>
-            <div className="hero-introduction">
-              <p className="hero-description">{copy.description}</p>
-              <div className="hero-actions">
-                <Link className="button button-dark" href="#projects">
-                  대표 프로젝트 보기
-                </Link>
-                <Link className="resume-text-link" href="#career">
-                  {copy.resumeLabel}
-                </Link>
-              </div>
+          </div>
+          <div className="ledger" id="impact">
+            <div className="ledger-heading">
+              <h2>{t("핵심 성과 (수정필요 24)")}</h2>
+              <span>{t("운영 전후 (수정필요 13)")}</span>
             </div>
+            {commonMetrics.map((metric) => {
+              const [before, after] = metric.value.split(" → ");
+              const [label, condition] = metric.label.split(" · ");
+              return (
+                <Link className="ledger-row" key={metric.label} href={`${root}/projects/${metric.project}`}>
+                  <span>{t(label)}{condition && <small>{t(condition)}</small>}</span>
+                  <strong>
+                    {after && <span>{before} <b>→</b> </span>}
+                    {after || before}
+                  </strong>
+                </Link>
+              );
+            })}
           </div>
         </section>
 
         <section className="projects section editorial-projects" id="projects">
           <div className="container">
-            <div className="section-heading" id="impact">
-              <p className="eyebrow">핵심 성과 · 대표 프로젝트 (수정필요 24) (수정필요 26)</p>
-              <h2>제작 효율과 검색 성과 (수정필요 25) (수정필요 27)</h2>
-              <p className="case-comparison-label">운영 전후 (수정필요 13)</p>
+            <div className="section-heading">
+              <p className="eyebrow">{t("대표 프로젝트 (수정필요 26)")}</p>
+              <h2>{t("제작 효율과 검색 성과 (수정필요 25) (수정필요 27)")}</h2>
             </div>
-
-            <div className="project-list">
+            <div className="case-index">
               {orderedProjects.map((project, index) => (
                 <Link
-                  aria-label={`${project.cardTitle ?? project.shortTitle} 상세 보기`}
-                  className={`project-card case-entry${index === 0 ? " is-featured" : ""}`}
-                  href={`/projects/${project.slug}`}
+                  aria-label={`${clean(project.cardTitle ?? project.shortTitle)} 상세 보기`}
+                  className="case-row"
+                  href={`${root}/projects/${project.slug}`}
                   key={project.slug}
                 >
-                  <div className="case-heading">
-                    <p className="project-category"><span>{String(index + 1).padStart(2, "0")}</span>{project.category}</p>
-                    <h3>{project.cardTitle ?? project.shortTitle}</h3>
-                  </div>
-                  <dl className="case-metrics">
-                    {commonMetrics.filter((metric) => metric.project === project.slug).map((metric) => (
-                      <div key={metric.label}>
-                        <dt>{metric.label}</dt>
-                        <dd>{metric.value}</dd>
-                      </div>
-                    ))}
-                  </dl>
-                  <p className="case-summary">{project.cardSummary ?? project.summary}</p>
-                  <span className="project-card-cta">상세 보기 <span aria-hidden="true">→</span></span>
+                  <span className="case-number">{String(index + 1).padStart(2, "0")}</span>
+                  <h3>{titleParts(project.cardTitle ?? project.shortTitle, review)}</h3>
+                  <p>{t(project.cardSummary ?? project.summary)}</p>
+                  <span className="case-arrow" aria-hidden="true">↗</span>
                 </Link>
               ))}
+              <Link className="case-row" href={`${root}/projects/system-ownership`}>
+                <span className="case-number">04</span>
+                <h3>{titleParts("이미지 처리·모니터링·업무 관리 자동화 (수정필요 30)", review)}</h3>
+                <p>
+                  {t("업무 도구 운영·유지보수 (수정필요 29)")}<br />
+                  {t("실무 도입부터 플랫폼 변경 대응까지 (수정필요 31)")}
+                </p>
+                <span className="case-arrow" aria-hidden="true">↗</span>
+              </Link>
             </div>
-
-            <Link
-              className="support-project"
-              href="/projects/system-ownership"
-            >
-              <span>업무 도구 운영·유지보수 (수정필요 29)</span>
-              <strong>이미지 처리·모니터링·업무 관리 자동화 (수정필요 30)</strong>
-              <p>실무 도입부터 플랫폼 변경 대응까지 (수정필요 31)</p>
-              <b aria-hidden="true">→</b>
-            </Link>
-            <ContentDisclosure className="home-scope" title="업무 범위와 성과 기준 (수정필요 12)">
-              <p className="scope-role-label">담당 역할 (수정필요 28)</p>
+            <ContentDisclosure className="home-scope" title={t("업무 범위와 성과 기준 (수정필요 12)")}>
+              <p className="scope-role-label">{t("담당 역할 (수정필요 28)")}</p>
               <p className="hero-roles">
-                <span>업체 소통 (수정필요 15)</span>
-                <span>콘텐츠 기획 (수정필요 16)</span>
-                <span>제작·운영 (수정필요 17)</span>
-                <span>성과 분석 (수정필요 18)</span>
+                <span>{t("업체 소통 (수정필요 15)")}</span>
+                <span>{t("콘텐츠 기획 (수정필요 16)")}</span>
+                <span>{t("제작·운영 (수정필요 17)")}</span>
+                <span>{t("성과 분석 (수정필요 18)")}</span>
               </p>
-              <ul>{orderedProjects.map((project) => <li key={project.slug}>{project.role}</li>)}</ul>
-              {copy.statements.map((statement) => <p key={statement}>{statement}</p>)}
-              <ul>{copy.measurement.map((item) => <li key={item}>{item}</li>)}</ul>
+              <ul>{orderedProjects.map((project) => <li key={project.slug}>{t(project.role)}</li>)}</ul>
+              {copy.statements.map((statement) => <p key={statement}>{t(statement)}</p>)}
+              <ul>{copy.measurement.map((item) => <li key={item}>{t(item)}</li>)}</ul>
             </ContentDisclosure>
           </div>
         </section>
@@ -131,32 +132,32 @@ export function PortfolioPage() {
         <section className="career section" id="career">
           <div className="container">
             <div className="section-heading">
-              <p className="eyebrow">경력 (수정필요 39)</p>
-              <h2>콘텐츠 운영 · 행사 기획 (수정필요 40)</h2>
+              <p className="eyebrow">{t("경력 (수정필요 39)")}</p>
+              <h2>{t("콘텐츠 운영 · 행사 기획 (수정필요 40)")}</h2>
             </div>
             <div className="career-list">
               {careers.map((career) => (
                 <article key={career.company}>
                   <div>
-                    <span>{career.period}</span>
-                    <b>{career.status}</b>
+                    <span>{t(career.period)}</span>
+                    <b>{t(career.status)}</b>
                   </div>
                   <div>
-                    <h3>{career.company}</h3>
-                    <p>{career.team}</p>
+                    <h3>{t(career.company)}</h3>
+                    <p>{t(career.team)}</p>
                   </div>
-                  <p>{career.description}</p>
+                  <p>{t(career.description)}</p>
                 </article>
               ))}
             </div>
 
             <div className="background-block" id="background">
               <div className="background-heading">
-                <p className="eyebrow">관련 경험 (수정필요 41)</p>
+                <p className="eyebrow">{t("관련 경험 (수정필요 41)")}</p>
                 <div>
-                  <h3>학력·수상·실무 교육 (수정필요 42)</h3>
+                  <h3>{t("학력·수상·실무 교육 (수정필요 42)")}</h3>
                   <p>
-                    캠페인 전략 기획과 팀 광고 제작 경험 (수정필요 43)
+                    {t("캠페인 전략 기획과 팀 광고 제작 경험 (수정필요 43)")}
                   </p>
                 </div>
               </div>
@@ -164,14 +165,14 @@ export function PortfolioPage() {
                 {selectedBackground.map((item) => (
                   <article key={`${item.period}-${item.title}`}>
                     <div>
-                      <span>{item.period}</span>
-                      <b>{item.status}</b>
+                      <span>{t(item.period)}</span>
+                      <b>{t(item.status)}</b>
                     </div>
                     <div>
-                      <h3>{item.title}</h3>
-                      <p>{item.subtitle}</p>
+                      <h3>{t(item.title)}</h3>
+                      <p>{t(item.subtitle)}</p>
                     </div>
-                    <p>{item.description}</p>
+                    <p>{t(item.description)}</p>
                   </article>
                 ))}
               </div>
@@ -183,48 +184,48 @@ export function PortfolioPage() {
           <div className="container">
             <div className="section-heading split-heading">
               <div>
-                <p className="eyebrow">일하는 방식 (수정필요 32)</p>
+                <p className="eyebrow">{t("일하는 방식 (수정필요 32)")}</p>
                 <h2>
-                  발행 업무에서 시작한 개선 (수정필요 33)
+                  {t("발행 업무에서 시작한 개선 (수정필요 33)")}
                 </h2>
               </div>
-              <p>발행 지연과 반복 작업을 줄이기 위해, 별도 지시 없이 개선안을 기획하고 도구를 개발했습니다. (수정필요 47)</p>
+              <p>{t("발행 지연과 반복 작업을 줄이기 위해, 별도 지시 없이 개선안을 기획하고 도구를 개발했습니다. (수정필요 47)")}</p>
             </div>
-            <ContentDisclosure title="개선 배경 (수정필요 44)" id="about">
-              <h3>정해진 발행량, 반복되는 지연과 수정 (수정필요 45)</h3>
+            <ContentDisclosure title={t("개선 배경 (수정필요 44)")} id="about">
+              <h3>{t("정해진 발행량, 반복되는 지연과 수정 (수정필요 45)")}</h3>
               <p>처음 맡은 일은 정해진 수량의 블로그 제작·배포 관리였습니다. 수량을 맞추는 데 그치지 않고 발행 지연과 품질 편차, 요청 대응 문제를 개선했습니다.</p>
-              <p>업체 대표와 홍보 내용·키워드·시즌 주제를 협의하고, 수정 요청과 클레임을 직접 처리했습니다. (수정필요 46)</p>
+              <p>{t("업체 대표와 홍보 내용·키워드·시즌 주제를 협의하고, 수정 요청과 클레임을 직접 처리했습니다. (수정필요 46)")}</p>
             </ContentDisclosure>
             <ContentDisclosure title="개선 과정">
-              <p>입력·결과·검수 기준을 정해 구현하고, 적용 후 업체 요청과 플랫폼 변화에 맞춰 수정했습니다. (수정필요 34)</p>
+              <p>{t("입력·결과·검수 기준을 정해 구현하고, 적용 후 업체 요청과 플랫폼 변화에 맞춰 수정했습니다. (수정필요 34)")}</p>
               <div className="process-labels" aria-hidden="true">
-                <span>OBSERVE (수정필요 19)</span><span>DEFINE (수정필요 20)</span><span>BUILD (수정필요 21)</span><span>OPERATE (수정필요 22)</span><span>IMPROVE (수정필요 23)</span>
+                <span>{t("OBSERVE (수정필요 19)")}</span><span>{t("DEFINE (수정필요 20)")}</span><span>{t("BUILD (수정필요 21)")}</span><span>{t("OPERATE (수정필요 22)")}</span><span>{t("IMPROVE (수정필요 23)")}</span>
               </div>
             <ol className="process-grid">
               {processSteps.map((step, index) => (
                 <li key={step.title}>
                   <span>{String(index + 1).padStart(2, "0")}</span>
-                  <b>{step.title}</b>
-                  <strong>{step.korean}</strong>
-                  <p>{step.description}</p>
+                  <b>{t(step.title)}</b>
+                  <strong>{t(step.korean)}</strong>
+                  <p>{t(step.description)}</p>
                 </li>
               ))}
             </ol>
             </ContentDisclosure>
-            <ContentDisclosure title="KIWI 업무 도구 (수정필요 35)">
+            <ContentDisclosure title={t("KIWI 업무 도구 (수정필요 35)")}>
             <div className="systems-copy">
               <h3>
-                분석부터 보고까지 사용하는 도구 (수정필요 36)
+                {t("분석부터 보고까지 사용하는 도구 (수정필요 36)")}
               </h3>
               <p>
-                아래 도구를 직접 만들고, 필요한 기능을 수정하며 사용합니다. (수정필요 37)
+                {t("아래 도구를 직접 만들고, 필요한 기능을 수정하며 사용합니다. (수정필요 37)")}
               </p>
             </div>
             <ul className="system-list">
               {supportingSystems.map((system, index) => (
                 <li key={system}>
                   <span>{String(index + 1).padStart(2, "0")}</span>
-                  <strong>{system}</strong>
+                  <strong>{t(system)}</strong>
                 </li>
               ))}
             </ul>
@@ -234,19 +235,19 @@ export function PortfolioPage() {
 
         <section className="contact section" id="contact">
           <div className="container contact-inner">
-            <p className="eyebrow">연락처 (수정필요 48)</p>
+            <p className="eyebrow">{t("연락처 (수정필요 48)")}</p>
             <h2>
-              AE 이용택 (수정필요 49)
+              {t("AE 이용택 (수정필요 49)")}
             </h2>
             <p>
-              채용 문의는 아래 이메일로 부탁드립니다. (수정필요 50)
+              {t("채용 문의는 아래 이메일로 부탁드립니다. (수정필요 50)")}
             </p>
             <ContactEmail />
           </div>
         </section>
       </main>
 
-      <SiteFooter />
+      <SiteFooter review={review} />
     </>
   );
 }

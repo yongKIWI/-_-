@@ -6,6 +6,7 @@ import { createPortal } from "react-dom";
 
 type NavigationProps = {
   compact?: boolean;
+  review?: boolean;
 };
 
 const navigation = [
@@ -63,9 +64,9 @@ function useActiveSection(enabled: boolean) {
   return activeSection;
 }
 
-export function DesktopNav({ compact = false }: NavigationProps) {
+export function DesktopNav({ compact = false, review = false }: NavigationProps) {
   const activeSection = useActiveSection(!compact);
-  const href = (id: string) => (compact ? `/#${id}` : `#${id}`);
+  const href = (id: string) => (compact ? `${review ? "/review" : "/"}#${id}` : `#${id}`);
 
   return (
     <nav className="desktop-nav" aria-label="주요 메뉴">
@@ -87,12 +88,12 @@ export function DesktopNav({ compact = false }: NavigationProps) {
   );
 }
 
-export function MobileNav({ compact = false }: NavigationProps) {
+export function MobileNav({ compact = false, review = false }: NavigationProps) {
   const [isOpen, setIsOpen] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
   const activeSection = useActiveSection(!compact);
-  const href = (id: string) => (compact ? `/#${id}` : `#${id}`);
+  const href = (id: string) => (compact ? `${review ? "/review" : "/"}#${id}` : `#${id}`);
 
   useEffect(() => {
     if (!isOpen) {

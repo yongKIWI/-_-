@@ -1,5 +1,6 @@
+import { clean } from "@/lib/review";
 import { ImageResponse } from "next/og";
-import { socialCards, type SocialCardKey } from "@/lib/site-meta";
+import { socialAuthor, socialCards, type SocialCardKey } from "@/lib/site-meta";
 
 export const runtime = "edge";
 
@@ -51,7 +52,7 @@ export async function GET(
               letterSpacing: "0.08em",
             }}
           >
-            {card.eyebrow}
+            {clean(card.eyebrow)}
           </div>
           <div
             style={{
@@ -61,7 +62,7 @@ export async function GET(
             }}
           >
             <div style={{ display: "flex", fontSize: 30, fontWeight: 800 }}>
-              이용택 · 마케팅 AE (수정필요 250)
+              {clean(socialAuthor)}
             </div>
             <div
               style={{
@@ -72,7 +73,7 @@ export async function GET(
                 lineHeight: 1.12,
               }}
             >
-              {card.title}
+              {clean(card.title)}
             </div>
           </div>
           <div
@@ -173,13 +174,13 @@ export async function GET(
             }}
           >
             <span style={{ display: "flex", fontSize: 26, fontWeight: 900 }}>
-              {card.label}
+              {clean(card.label)}
             </span>
             {card.note ? (
               <span
                 style={{ color: "#66675f", display: "flex", fontSize: 18 }}
               >
-                {card.note}
+                {clean(card.note)}
               </span>
             ) : null}
           </div>
